@@ -1,0 +1,52 @@
+﻿## Visual Studio files
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## Build results
+bin/
+obj/
+
+## IIS Express
+iisexpress/
+*.vspscc
+*.vssscc
+
+## Logs
+logs/
+
+## NuGet
+*.nupkg
+packages/
+*.snupkg
+
+## Dotnet artifacts
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+## Resharper
+_ReSharper*/
+*.[Rr]e[Ss]harper
+
+## Rider
+.idea/
+
+## Backup files
+*.bak
+*.orig
+
+## Publish output
+wwwroot/
+!wwwroot/**/*.css
+!wwwroot/**/*.js
+!wwwroot/**/*.json
+!wwwroot/**/*.png
+!wwwroot/**/*.jpg
+!wwwroot/**/*.svg
+
+## Sensitive files
+appsettings.Development.json
+appsettings.Local.json

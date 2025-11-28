@@ -1,0 +1,171 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home page";
+    var deudaTotal = 0.0;
+    int numeroAlumnos = 0;
+    float promedio = 0.0f;
+}
+
+<div class="card">
+    <div class="card-header">
+        <!-- aqui se pondran los titulos principales -->
+        <h1 class="display-4">Alumnos</h1>
+    </div>
+    <div class="card-body">
+        <!-- Submenu de opciones y navegacion -->
+        <div class="row">
+            <div class="col">
+                <h6>
+                    Reporte General (c-R-u-d)
+                </h6>
+            </div>
+            <div class="col text-end">
+                @if (User.IsInRole(Roles.Secretarias))
+                {
+                    <a asp-page="/Create" class=" btn btn-primary">
+                        <i class="fa-solid fa-user-plus"></i>Agregar
+                    </a>
+                }
+            </div>
+        </div>
+        <!-- Mnejo de Errores -->
+        <div class="row container">
+            @* @Errores@ *@
+
+            @if (TempData["Errores"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @TempData["Errores"]
+                    <button type="button" class="btn-close" data-bs-dismisis="alert"
+                            aria-label="Cerrar"></button>
+                </div>
+            }
+            @* @Mensajes@ *@
+            @if (TempData["Mensajes"] != null)
+            {
+                <div class="alert alert-info alert-dismissible fade show" role="alert">
+                    @TempData["Mensajes"]
+                    <button type="button" class="btn-close" data-bs-dismisis="alert"
+                            aria-label="Cerrar"></button>
+                </div>
+            }
+        </div>
+        @* Aqui sera la parte principal contrendra: *@
+        <!-- Subtitulo -->
+        <!-- Un grdid de trabajo -->
+        
+        @if (Model.Alumnos == null)
+        {
+            <div class=" row tex-center">
+                <div class="col">
+                    <h3> No hay registros</h3>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="row">
+                <div class=" col-8">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th> @Html.DisplayNameFor(al => al.Alumnos.FirstOrDefault().NC)</th>
+                                <th> @Html.DisplayNameFor(al => al.Alumnos.FirstOrDefault().Nombre)</th>
+                                <th> @Html.DisplayNameFor(al => al.Alumnos.FirstOrDefault().Carrera.Carrera)</th>
+                                <th> @Html.DisplayNameFor(al => al.Alumnos.FirstOrDefault().Estado)</th>
+                                <th> @Html.DisplayNameFor(al => al.Alumnos.FirstOrDefault().OwnerID)</th>
+                                @if (User.IsInRole(Roles.Administradores))
+                                {
+                                    <th> @Html.DisplayNameFor(al => al.Alumnos.FirstOrDefault().Borrado)</th>
+                                }
+                                <td>Acciones</td>
+                            </tr>
+                        </thead>
+                        @foreach (var item in Model.Alumnos)
+                        {
+                            <tr>
+                                <td>@Html.DisplayFor(a => item.NC)</td>
+                                <td>@Html.DisplayFor(a => item.Nombre)</td>
+                                <td>@Html.DisplayFor(a => item.Carrera.Carrera)</td>
+                                <td>@Html.DisplayFor(a => item.Estado)</td>
+                                <td>@Html.DisplayFor(a => item.OwnerID)</td>
+                                @if (User.IsInRole(Roles.Administradores))
+                                {
+                                    <td> @Html.DisplayFor(a => item.Borrado)</td>
+                                }
+
+                                <td>
+                                    <a asp-page="/Details" asp-route-id="@item.ID" class="btn btn-sm btn-success gap-2" title="Ver detalles">
+                                        Detalles
+                                        <i class="fa-solid fa-id-card"></i>
+                                    </a>
+                                    <form method="post">
+                                        @if (User.IsInRole(Roles.Administradores) && item.Borrado == true)
+                                        {
+                                            <button asp-route-id="@item.ID"
+                                                    asp-page-handler="Put"
+                                                    onclick="return confirm('Estas seguro de recuperar a @item.Nombre');"
+                                                    class="btn btn-sm btn-warning gap-2"
+                                                    title="Recuperar a @item.Nombre">
+                                                Recuperar
+                                                <i class="fa-solid fa-user-gear"></i>
+                                            </button>
+                                        }
+
+                                        @if ((await AuthorizationService.AuthorizeAsync(User, item, Operaciones.Borrar)).Succeeded && item.Borrado == false)
+                                        {
+                                            <button asp-route-id="@item.ID" asp-page-handler="Delete"
+                                                    class="btn btn-sm btn-danger gap-2" title="Borrar a @item.Nombre"
+                                                    onclick="return confirm('Estas seguro de borrar a @item.Nombre')">
+                                                Borrar
+                                                <i class="fa-solid fa-user-xmark"></i>
+                                            </button>
+                                        }
+                                        @if ((await AuthorizationService.AuthorizeAsync(User, item, Operaciones.Actualizar)).Succeeded)
+                                        {
+                                            <a asp-page="/Update" asp-route-id="@item.ID" class="btn btn-sm btn-secondary gap-2" title="Ver detalles">
+                                                Editar
+                                                <i class="fa-solid fa-id-card"></i>
+                                            </a>
+                                        }
+                                    </form>
+
+                                </td>
+                            </tr>
+                            numeroAlumnos++;
+                            promedio += item.Promedio;
+                            deudaTotal += item.Deuda;
+                        }
+                        @{
+                            promedio = promedio / numeroAlumnos;
+                        }
+
+                    </table>
+                </div>
+                <div class="col">
+                    <div class="card border-primary mb-3" style="max-width: 18rem;">
+                        <div class="card-header">Estadisticos</div>
+                        <div class="card-header">
+                            <div>
+                                <p>
+                                    Promedio: @promedio.ToString("0.##")<br />
+                                    Deuda: @deudaTotal.ToString("C")<br />
+                                    Muestra: @numeroAlumnos Alumnos
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    <div class="card-footer">
+        @* Esto es opcionL aveces se usara aveces no se usara*@
+    </div>
+</div>
+
+<div class="text-center">
+    <h1 class="display-4">Welcome</h1>
+    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+</div>

@@ -1,0 +1,36 @@
+﻿@page
+@model _03_pages_manual.Pages.Carreras.IndexModel
+@{
+}
+
+<div class="card">
+    <div class="card-header align-items-center">
+        @* aqui se pondra los titulos principales *@
+        <h1 class="display-4">Alumnos</h1>
+    </div>
+    <div class="card-body">
+        @* submenu principal *@
+
+        <div class="row">
+            <div class="col">
+                <h4>
+                    Reporte general (c-R-u-d)
+                </h4>
+            </div>
+
+            <div class="col text-end">
+                <a asp-page="/Create" class="btn btn-primary">Agregar</a>
+            </div>
+
+        </div>
+
+        <div class="row">
+            <div class="col">Seccion 1</div>
+            <div class="col">Seccion 2</div>
+        </div>
+    </div>
+    <div class="card-footer">
+        @* Esto es opcional, aveces se usara, aveces no *@
+    </div>
+
+</div>

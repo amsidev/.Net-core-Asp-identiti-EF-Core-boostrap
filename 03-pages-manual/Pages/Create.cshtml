@@ -1,0 +1,93 @@
+﻿@page
+@model _03_pages_manual.Pages.CreateModel
+@{
+}
+
+<div class="card">
+    <div class="card-header ">
+        @* aqui se pondra los titulos principales *@
+        <h1 class="display-4">Bienvenidos</h1>
+    </div>
+    <div class="card-body">
+        @* Aqui sera la parte principal, contendra subtitulo, un grid de trabaho *@
+        <div class="row">
+            <div class="col">
+                <form method="post">
+                    <div class="form-group">
+                        <span class="text-danger">*</span>
+                        <label asp-for="alumno.NC"></label>:
+                        <input asp-for="alumno.NC" class="form-control" />
+                        <span asp-validation-for="alumno.NC" class="text-danger"></span>
+                    </div>
+                    <div class="form-group">
+                        <span class="text-danger">*</span>
+                        <label asp-for="alumno.Nombre"></label>:
+                        <input asp-for="alumno.Nombre" class="form-control" />
+                        <span asp-validation-for="alumno.Nombre" class="text-danger"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="alumno.Genero"></label>:
+                        <select asp-for="alumno.Genero" class="form-select" 
+                            asp-items="@Html.GetEnumSelectList<AlumnosModel.nombresGeneros>()"></select>
+                    </div>
+                    <div class="form-group">
+                        <span class="text-danger">*</span>
+                        <label asp-for="alumno.FechaNacimiento"></label>:
+                        <input asp-for="alumno.FechaNacimiento" class="form-control" />
+                    </div>
+                    <div class="form-group">
+                        <span class="text-danger">*</span>
+                        <label asp-for="alumno.Promedio"></label>:
+                        <input asp-for="alumno.Promedio" class="form-control" />
+                        <span asp-validation-for="alumno.Promedio" class="text-danger"></span>
+                    </div>
+                    <div class="form-group">
+                        <span class="text-danger">*</span>
+                        <label asp-for="alumno.Telefono"></label>:
+                        <input asp-for="alumno.Telefono" class="form-control" />
+                        <span asp-validation-for="alumno.Telefono" class="text-danger"></span>
+                    </div>
+                    <div class="form-group">
+                        <span class="text-danger">*</span>
+                        <label asp-for="alumno.Correo"></label>:
+                        <input asp-for="alumno.Correo" class="form-control" />
+                        <span asp-validation-for="alumno.Correo" class="text-danger"></span>
+                    </div>
+                    <div class="form-group">
+                        <span class="text-danger">*</span>
+                        <label asp-for="alumno.Deuda"></label>:
+                        <input asp-for="alumno.Deuda" class="form-control" />
+                        <span asp-validation-for="alumno.Deuda" class="text-danger"></span>
+                    </div>
+                    <div class="form-group">
+                        <span class="text-danger">*</span>
+                        <label asp-for="alumno.Carrera"></label>:
+                        <select asp-for="alumno.CarreraID" class="form-select"
+                            asp-items="@Model.carreras"></select>
+                        <span asp-validation-for="alumno.Carrera"></span>
+                    </div>
+
+                    @*Estdo, borrado, OwnerID no ese manejara en HTML se asignaran en clase*@
+
+                    <div >
+                        <button type="submit" class="btn btn-success mt-3">
+                            Gurardar <i class="fa-solid fa-floppy-disk"></i>
+                        </button>
+                        <button type="reset" class="btn btn-info mt-3">
+                            Limpiar
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="col">
+                <div class="text-danger" asp-validation-sumary="All"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-footer">
+        @* Esto es opcional, aveces se usara, aveces no *@
+    </div>
+
+</div>

@@ -1,0 +1,276 @@
+﻿@page
+@model _03_pages_manual.Pages.DetailsModel
+@{
+}
+
+<div class="card">
+    <div class="card-header ">
+        @* aqui se pondra los titulos principales *@
+        <h1 class="display-4">Bienvenidos</h1>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col">
+                <h6>
+                    Reporte General (c-R-u-d)
+                </h6>
+            </div>
+            <div class="col text-end">
+                @if (User.IsInRole(Roles.Secretarias))
+                {
+                    <a asp-page="/Create" class=" btn btn-primary">
+                        <i class="fa-solid fa-user-plus"></i>Agregar
+                    </a>
+                }
+            </div>
+        </div>
+
+        @* Aqui sera la parte principal, contendra subtitulo, un grid de trabaho *@
+        <div class="row">
+            <div class="col">
+
+                <input type="hidden" asp-for="alumno.ID" />
+                <div class="form-group">
+                    <label asp-for="alumno.NC"></label>:
+                    <input asp-for="alumno.NC" class="form-control" readonly />
+                </div>
+                <div class="form-group">
+                    <label asp-for="alumno.Nombre"></label>:
+                    <label class="form-control">@Html.DisplayFor(a => a.alumno.Nombre)</label>
+                </div>
+                <div class="form-group">
+                    <label asp-for="alumno.Genero"></label>:
+                    <label class="form-control">@Html.DisplayFor(a => a.alumno.Genero)</label>
+
+                </div>
+                <div class="form-group">
+                    <label asp-for="alumno.FechaNacimiento"></label>:
+                    <label class="form-control">@Html.DisplayFor(a => a.alumno.Genero)</label>
+
+                </div>
+                <div class="form-group">
+                    <label asp-for="alumno.Promedio"></label>:
+                    <label class="form-control">@Html.DisplayFor(a => a.alumno.Promedio)</label>
+
+                </div>
+                <div class="form-group">
+                    <label asp-for="alumno.Telefono"></label>:
+                    <label class="form-control">@Html.DisplayFor(a => a.alumno.Telefono)</label>
+                </div>
+                <div class="form-group">
+                    <label asp-for="alumno.Correo"></label>:
+                    <label class="form-control">@Html.DisplayFor(a => a.alumno.Correo)</label>
+                </div>
+                <div class="form-group">
+                    <label asp-for="alumno.Deuda"></label>:
+                    <label class="form-control">@Html.DisplayFor(a => a.alumno.Deuda)</label>
+                </div>
+                <div class="form-group">
+                    <label asp-for="alumno.Carrera"></label>:
+                    <label class="form-control">@Html.DisplayFor(a => a.alumno.Carrera.Carrera)</label>
+                </div>
+
+                <form method="post">
+                    @if (User.IsInRole(Roles.Administradores) && Model.alumno.Borrado == true)
+                    {
+                        <button asp-route-id="@Model.alumno.ID"
+                                asp-page-handler="Put"
+                                onclick="return confirm('Estas seguro de recuperar a @Model.alumno.Nombre');"
+                                class="btn btn-sm btn-warning gap-2"
+                                title="Recuperar a @Model.alumno.Nombre">
+                            Recuperar
+                            <i class="fa-solid fa-user-gear"></i>
+                        </button>
+                    }
+
+                    @if ((await AuthorizationService.AuthorizeAsync(User, Model.alumno, Operaciones.Borrar)).Succeeded && Model.alumno.Borrado == false)
+                    {
+                        <button asp-route-id="@Model.alumno.ID" asp-page-handler="Delete"
+                                class="btn btn-sm btn-danger gap-2" title="Borrar a @Model.alumno.Nombre"
+                                onclick="return confirm('Estas seguro de borrar a @Model.alumno.Nombre')">
+                            Borrar
+                            <i class="fa-solid fa-user-xmark"></i>
+                        </button>
+                    }
+                    @if ((await AuthorizationService.AuthorizeAsync(User, Model.alumno, Operaciones.Actualizar)).Succeeded)
+                    {
+                        <a asp-page="/Update" asp-route-id="@Model.alumno.ID" class="btn btn-sm btn-secondary gap-2" title="Ver detalles">
+                            Editar
+                            <i class="fa-solid fa-id-card"></i>
+                        </a>
+                    }
+                </form>
+
+                @*si solo es admin*@
+                <div class="form-group">
+                    <label asp-for="alumno.Estado"></label>:
+                    <label class="form-control">@Html.DisplayFor(a => a.alumno.Estado)</label>
+                </div>
+
+                @*Estdo, borrado, OwnerID no ese manejara en HTML se asignaran en clase*@
+
+                @switch (Model.alumno.Estado)
+                {
+                    case AlumnosModel.AlumnosEstados.Aspirante:
+                        @* I, N_A*@
+                        @if ((await AuthorizationService.AuthorizeAsync(User, Model.alumno, Operaciones.Inscribir)).Succeeded)
+                        {
+                            <form method="post" style="dispaly:inline">
+                                <input type="hidden" name="id" value="@Model.alumno.ID"/>
+                                <input type="hidden" name="status" value="@AlumnosModel.AlumnosEstados.Inscrito"/>
+                                <input type="submit" class="btn btn-block btn-primary" value="Acepar aspirante"/>
+                            </form>
+                        }
+                        @if ((await AuthorizationService.AuthorizeAsync(User, Model.alumno, Operaciones.Rechazar)).Succeeded)
+                        {
+                            <form method="post" style="dispaly:inline">
+                                <input type="hidden" name="id" value="@Model.alumno.ID" />
+                                <input type="hidden" name="status" value="@AlumnosModel.AlumnosEstados.No_Aceptado" />
+                                <input type="submit" class="btn btn-block btn-danger" value="Rechazar aspirante" />
+                            </form>
+                        }
+                        break;
+                    case AlumnosModel.AlumnosEstados.Inscrito:
+                        @*BT, BD, E, T*@
+                        @if ((await AuthorizationService.AuthorizeAsync(User, Model.alumno, Operaciones.Egresar)).Succeeded)
+                        {
+                            <form method="post" style="dispaly:inline">
+                                <input type="hidden" name="id" value="@Model.alumno.ID" />
+                                <input type="hidden" name="status" value="@AlumnosModel.AlumnosEstados.Egreesado" />
+                                <input type="submit" class="btn btn-block btn-primary" value="Marcar como egresado" />
+                            </form>
+                        }
+                        @if ((await AuthorizationService.AuthorizeAsync(User, Model.alumno, Operaciones.Titular)).Succeeded)
+                        {
+                            <form method="post" style="dispaly:inline">
+                                <input type="hidden" name="id" value="@Model.alumno.ID" />
+                                <input type="hidden" name="status" value="@AlumnosModel.AlumnosEstados.Titulado" />
+                                <input type="submit" class="btn btn-block btn-secondary" value="Marcar como titulado" />
+                            </form>
+                        }
+                        @if ((await AuthorizationService.AuthorizeAsync(User, Model.alumno, Operaciones.Suspender)).Succeeded)
+                        {
+                            <form method="post" style="dispaly:inline">
+                                <input type="hidden" name="id" value="@Model.alumno.ID" />
+                                <input type="hidden" name="status" value="@AlumnosModel.AlumnosEstados.Baja_Temporal" />
+                                <input type="submit" class="btn btn-block btn-warning" value="Baja temporal" />
+                            </form>
+                        }
+                        @if ((await AuthorizationService.AuthorizeAsync(User, Model.alumno, Operaciones.Expulsar)).Succeeded)
+                        {
+                            <form method="post" style="dispaly:inline">
+                                <input type="hidden" name="id" value="@Model.alumno.ID" />
+                                <input type="hidden" name="status" value="@AlumnosModel.AlumnosEstados.Baja_Definitiva" />
+                                <input type="submit" class="btn btn-block btn-primary" value="Baja definitiva" />
+                            </form>
+                        }
+                        break;
+                    case AlumnosModel.AlumnosEstados.Baja_Temporal:
+                        @*BD, I*@
+                        @if ((await AuthorizationService.AuthorizeAsync(User, Model.alumno, Operaciones.Inscribir)).Succeeded)
+                        {
+                            <form method="post" style="dispaly:inline">
+                                <input type="hidden" name="id" value="@Model.alumno.ID" />
+                                <input type="hidden" name="status" value="@AlumnosModel.AlumnosEstados.Inscrito" />
+                                <input type="submit" class="btn btn-block btn-primary" value="Acepar aspirante" />
+                            </form>
+                        }
+                        @if ((await AuthorizationService.AuthorizeAsync(User, Model.alumno, Operaciones.Expulsar)).Succeeded)
+                        {
+                            <form method="post" style="dispaly:inline">
+                                <input type="hidden" name="id" value="@Model.alumno.ID" />
+                                <input type="hidden" name="status" value="@AlumnosModel.AlumnosEstados.Baja_Definitiva" />
+                                <input type="submit" class="btn btn-block btn-primary" value="Baja definitiva" />
+                            </form>
+                        }
+                        break;
+                    case AlumnosModel.AlumnosEstados.Baja_Definitiva:
+                        @*B_T, I*@
+                        @if ((await AuthorizationService.AuthorizeAsync(User, Model.alumno, Operaciones.Inscribir)).Succeeded)
+                        {
+                            <form method="post" style="dispaly:inline">
+                                <input type="hidden" name="id" value="@Model.alumno.ID" />
+                                <input type="hidden" name="status" value="@AlumnosModel.AlumnosEstados.Inscrito" />
+                                <input type="submit" class="btn btn-block btn-primary" value="Acepar aspirante" />
+                            </form>
+                        }
+                        @if ((await AuthorizationService.AuthorizeAsync(User, Model.alumno, Operaciones.Suspender)).Succeeded)
+                        {
+                            <form method="post" style="dispaly:inline">
+                                <input type="hidden" name="id" value="@Model.alumno.ID" />
+                                <input type="hidden" name="status" value="@AlumnosModel.AlumnosEstados.Baja_Temporal" />
+                                <input type="submit" class="btn btn-block btn-warning" value="Baja temporal" />
+                            </form>
+                        }
+                    break;
+
+                    case AlumnosModel.AlumnosEstados.Egreesado:
+                        @*I - Solo admin*@
+                        if (User.IsInRole(Roles.Administradores))
+                        {
+                            @if ((await AuthorizationService.AuthorizeAsync(User, Model.alumno, Operaciones.Inscribir)).Succeeded)
+                            {
+                                <form method="post" style="dispaly:inline">
+                                    <input type="hidden" name="id" value="@Model.alumno.ID" />
+                                    <input type="hidden" name="status" value="@AlumnosModel.AlumnosEstados.Inscrito" />
+                                    <input type="submit" class="btn btn-block btn-primary" value="Acepar aspirante" />
+                                </form>
+                            }
+                        }
+                    break;
+
+                    case AlumnosModel.AlumnosEstados.Titulado:
+                        @*I - Solo admin*@
+                        if (User.IsInRole(Roles.Administradores))
+                        {
+                            @if ((await AuthorizationService.AuthorizeAsync(User, Model.alumno, Operaciones.Inscribir)).Succeeded)
+                            {
+                                <form method="post" style="dispaly:inline">
+                                    <input type="hidden" name="id" value="@Model.alumno.ID" />
+                                    <input type="hidden" name="status" value="@AlumnosModel.AlumnosEstados.Inscrito" />
+                                    <input type="submit" class="btn btn-block btn-primary" value="Acepar aspirante" />
+                                </form>
+                            }
+                        }
+                        break;
+
+                    case AlumnosModel.AlumnosEstados.No_Aceptado:
+                        @*I*@
+                        if (User.IsInRole(Roles.Administradores))
+                        {
+                            @if ((await AuthorizationService.AuthorizeAsync(User, Model.alumno, Operaciones.Inscribir)).Succeeded)
+                            {
+                                <form method="post" style="dispaly:inline">
+                                    <input type="hidden" name="id" value="@Model.alumno.ID" />
+                                    <input type="hidden" name="status" value="@AlumnosModel.AlumnosEstados.Inscrito" />
+                                    <input type="submit" class="btn btn-block btn-primary" value="Acepar aspirante" />
+                                </form>
+                            }
+                        }
+                        break;
+                    default: break;
+                        @* Aspirante, Inscrito, Baja_Temporal, Baja_Definitiva, Egreesado, Titulado, No_Aceptado *@
+
+                }
+              
+                <div class="form-group">
+                    <label class="form-label">Propietario</label>:
+                    <label class="form-control">@Html.DisplayFor(a => a.alumno.OwnerID)</label>
+                    @* obtengan el nombre del propietario TAREAAAAAA*@
+                    <label class="form-label">Nombre del propietario</label>:
+                    <label class="form-control">@Model.OwnerUserName</label>
+
+                </div>
+            </div>
+
+            <div class="col">
+
+            </div>
+        </div>
+    </div>
+
+    <div class="card-footer">
+        @* Esto es opcional, aveces se usara, aveces no *@
+    </div>
+
+</div>
